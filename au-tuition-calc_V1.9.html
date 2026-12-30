@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>호주 유학생(500)·졸업생(485) 기본 비용 계산기</title>
+  <style>
+    :root {
+      --bg: #f6f7fa; --card: #ffffff; --text: #16181d; --muted: #666d7a;
+      --border: #e3e7ef; --accent: #16181d; --accent-soft: #eef1f6;
+      --green: #147a4f; --green-bg: #edf8f2; --warn: #b45309; --warn-bg: #fef6e7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; padding: 26px 16px 64px; }
+    .container { max-width: 1040px; margin: 0 auto; }
+    header { margin-bottom: 16px; }
+    header h1 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 4px; }
+    header p { font-size: 0.88rem; color: var(--muted); }
+    .mode-bar { display: inline-flex; background: var(--accent-soft); padding: 4px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 18px; gap: 4px; }
+    .mode-btn { border: none; background: transparent; padding: 9px 16px; border-radius: 9px; font-size: 0.88rem; font-weight: 700; color: var(--muted); cursor: pointer; }
+    .mode-btn.active { background: var(--accent); color: #fff; }
+    .grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.9fr); gap: 18px; align-items: start; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 14px; }
+    .card h2 { font-size: 0.98rem; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .badge { font-size: 0.72rem; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--muted); }
+    .preset-group { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+    @media (max-width: 560px) { .preset-group { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    button.preset { border: 1px solid var(--border); background: #fff; border-radius: 10px; padding: 9px 10px; text-align: left; cursor: pointer; }
+    button.preset.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    button.preset .s { font-size: 0.84rem; font-weight: 700; display: block; }
+    button.preset .c { font-size: 0.7rem; opacity: 0.78; display: block; margin-top: 2px; }
+    .row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+    .row-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+    @media (max-width: 560px) { .row, .row-3 { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    input[type="number"] { width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 9px; font-size: 0.9rem; background: #fff; }
+    .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    button.pill { padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border); background: #fff; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+    button.pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .limit-msg { font-size: 0.74rem; color: var(--warn); background: var(--warn-bg); border: 1px solid #f4dcb5; border-radius: 8px; padding: 5px 8px; margin-top: 5px; display: none; }
+    .check-row { display: flex; align-items: center; gap: 8px; font-size: 0.83rem; margin-top: 6px; cursor: pointer; }
+    .sticky { position: sticky; top: 18px; }
+    .line { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.86rem; gap: 10px; }
+    .line:last-child { border-bottom: none; }
+    .val { text-align: right; }
+    .krw { display: block; font-size: 0.72rem; color: var(--muted); margin-top: 1px; }
+    .line.hi { background: var(--accent-soft); padding: 11px; border-radius: 10px; border: none; margin-top: 8px; font-weight: 700; }
+    .line.gr { color: var(--green); font-weight: 700; }
+    .final { margin-top: 12px; padding-top: 12px; border-top: 2px solid var(--text); }
+    .final-aud { font-size: 1.65rem; font-weight: 800; }
+    .final-krw { font-size: 0.86rem; color: var(--muted); font-weight: 600; margin-top: 3px; }
+    .btn { width: 100%; margin-top: 12px; padding: 11px; border-radius: 10px; border: none; background: var(--accent); color: #fff; font-weight: 700; cursor: pointer; }
+    .ad-slot { border: 1px dashed #cfd6e4; background: #fafbfe; border-radius: 14px; padding: 16px; text-align: center; color: var(--muted); font-size: 0.8rem; margin: 14px 0; }
+    .faq { font-size: 0.82rem; color: var(--muted); }
+    .faq p { margin-top: 6px; }
+    footer { margin-top: 18px; font-size: 0.74rem; color: var(--muted); text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>호주 유학생(500)·졸업생(485) 기본 비용 계산기</h1>
+      <p>핵심 항목만 빠르게 계산하는 라이트 버전 · 커스텀 지출/수입 확장판은 추후 공개</p>
+    </header>
+
+    <div class="mode-bar">
+      <button class="mode-btn active" id="tabStudent" onclick="setMode('student')">유학생 (500)</button>
+      <button class="mode-btn" id="tabGraduate" onclick="setMode('graduate')">졸업생 (485 · 최대 2년)</button>
+    </div>
+
+    <div class="grid">
+      <div>
+        <div id="panelStudent">
+          <div class="card">
+            <h2>학교 & 학비 <span class="badge">3×2</span></h2>
+            <div class="preset-group">
+              <button class="preset active" onclick="applyPreset(59027, 2, this)"><span class="s">UTS</span><span class="c">Interaction Design Ext</span></button>
+              <button class="preset" onclick="applyPreset(44160, 2, this)"><span class="s">RMIT</span><span class="c">Animation & Interactivity</span></button>
+              <button class="preset" onclick="applyPreset(45120, 2, this)"><span class="s">RMIT</span><span class="c">Communication Design</span></button>
+              <button class="preset" onclick="applyPreset(54000, 2, this)"><span class="s">UNSW</span><span class="c">Master of Design</span></button>
+              <button class="preset" onclick="applyPreset(31500, 2, this)"><span class="s">Torrens</span><span class="c">Master of Design</span></button>
+              <button class="preset" onclick="applyPreset(42000, 2, this)"><span class="s">기타 직접</span><span class="c">숫자 직접 수정</span></button>
+            </div>
+            <div class="row">
+              <div><label>연간 학비 (AUD)</label><input type="number" id="annualTuition" value="59027" step="100" oninput="calc()" /></div>
+              <div><label>남은 기간 (년)</label><input type="number" id="years" value="2" min="0.5" max="5" step="0.5" oninput="calc()" /></div>
+            </div>
+            <label>장학금 감면율</label>
+            <div class="pills">
+              <button class="pill active" onclick="setSchol(0, this)">없음</button>
+              <button class="pill" onclick="setSchol(15, this)">15%</button>
+              <button class="pill" onclick="setSchol(20, this)">20%</button>
+              <button class="pill" onclick="setSchol(30, this)">30%</button>
+              <button class="pill" onclick="setSchol(100, this)">100%</button>
+            </div>
+            <div class="row">
+              <div><label>기타 지원비 (AUD)</label><input type="number" id="otherSupport" value="0" min="0" step="500" oninput="calc()" /></div>
+              <div><label>OSHC 보험 (연 AUD)</label><input type="number" id="oshc" value="700" min="0" step="20" oninput="calc()" /></div>
+            </div>
+            <label class="check-row"><input type="checkbox" id="chk500" checked onchange="calc()" /> 학생비자(500) 신청비 포함 (AUD $2,500)</label>
+          </div>
+        </div>
+
+        <div id="panelGraduate" style="display:none;">
+          <div class="card">
+            <h2>졸업생(485) 기본 설정 <span class="badge">학비 $0 · 최대 2년</span></h2>
+            <div class="row-3">
+              <div>
+                <label>485 체류 기간 (년)</label>
+                <input type="number" id="gradYears" value="2" min="0.5" max="2" step="0.5" oninput="calc()" />
+                <div class="limit-msg" id="gradYearsMsg"></div>
+              </div>
+              <div><label>485 비자비 (AUD)</label><input type="number" id="gradFee" value="5750" min="0" step="50" oninput="calc()" /></div>
+              <div><label>OVHC 보험 (연 AUD)</label><input type="number" id="ovhc" value="1200" min="0" step="50" oninput="calc()" /></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>기본 주간 생활비 (주 AUD)</h2>
+          <div class="row-3">
+            <div><label>쉐어하우스</label><input type="number" id="wkRent" value="0" min="0" step="10" oninput="calc()" /></div>
+            <div>
+              <label>교통비 (Opal 상한 $50)</label>
+              <input type="number" id="wkTransport" value="50" min="0" max="50" step="5" oninput="calc()" />
+              <div class="limit-msg" id="wkTransportMsg"></div>
+            </div>
+            <div><label>식비</label><input type="number" id="wkFood" value="0" min="0" step="10" oninput="calc()" /></div>
+          </div>
+          <div class="row">
+            <div><label>통신비</label><input type="number" id="wkPhone" value="10" min="0" step="5" oninput="calc()" /></div>
+            <div><label>환율 (1 AUD→KRW)</label><input type="number" id="fxRate" value="930" step="10" oninput="calc()" /></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>기본 알바 수익 <span class="badge" id="hoursBadge">2주 48h / 48h</span></h2>
+          <div class="row-3">
+            <div><label>시급 (AUD)</label><input type="number" id="wage" value="33.05" min="0" step="0.5" oninput="calc()" /></div>
+            <div>
+              <label>2주 근무시간 (상한 48h)</label>
+              <input type="number" id="hoursFn" value="48" min="0" max="48" step="1" oninput="calc()" />
+              <div class="limit-msg" id="hoursFnMsg"></div>
+            </div>
+            <div><label>예상 세율 (%)</label><input type="number" id="taxRate" value="10" min="0" max="50" step="1" oninput="calc()" /></div>
+          </div>
+        </div>
+
+        <!-- AdSense Slot (승인 후 교체) -->
+        <div class="ad-slot">광고 영역 (AdSense 승인 후 디스플레이/앵커 코드 삽입)</div>
+
+        <div class="card faq">
+          <h2>간단 안내</h2>
+          <p><strong>학생비자(500) 근무:</strong> 학기 중 2주 최대 48시간 제한 기준이 적용됩니다.</p>
+          <p><strong>졸업생비자(485):</strong> 일반 석사 기준 최대 2년으로 제한되어 있으며, 학비는 $0으로 계산됩니다.</p>
+          <p><strong>확장판 예고:</strong> 다중 수입·세부 구독비·이직 비교 기능은 추후 별도 버전으로 공개됩니다.</p>
+        </div>
+      </div>
+
+      <div class="sticky">
+        <div class="card">
+          <h2>요약 <span class="badge" id="modeBadge">유학생</span></h2>
+          <div class="line" id="rowTuition"><span>학비 (장학금 반영)</span><div class="val"><strong id="outTuition">$0</strong><span class="krw" id="krwTuition">0원</span></div></div>
+          <div class="line"><span>기본 생활비</span><div class="val"><strong id="outLiving">$0</strong><span class="krw" id="krwLiving">0원</span></div></div>
+          <div class="line"><span>비자·보험</span><div class="val"><strong id="outVisa">$0</strong><span class="krw" id="krwVisa">0원</span></div></div>
+          <div class="line hi"><span>총 예상 지출</span><div class="val"><span id="outGross">$0</span><span class="krw" id="krwGross">0원</span></div></div>
+          <div class="line gr"><span>예상 알바 수익 (세후)</span><div class="val"><span id="outWork">$0</span><span class="krw" id="krwWork">0원</span></div></div>
+          <div class="final">
+            <div style="font-size:0.76rem;color:var(--muted);" id="finalLbl">최종 실질 부담액 (AUD)</div>
+            <div class="final-aud" id="outNet">AUD $0</div>
+            <div class="final-krw" id="outNetKrw">0원</div>
+          </div>
+          <button class="btn" onclick="copyResult()">결과 복사하기</button>
+        </div>
+      </div>
+    </div>
+    <footer>※ 시뮬레이션용 계산기이며 실제 세율·비자·보험 규정은 공식 기관 기준을 따릅니다.</footer>
+  </div>
+
+  <script>
+    let mode = 'student', schol = 0;
+    const LIMITS = {
+      gradYears: { min: 0.5, max: 2, reason: '일반 석사 기준 485는 최대 2년까지 가능합니다.' },
+      wkTransport: { min: 0, max: 50, reason: 'Opal 주간 교통비 상한은 $50입니다.' },
+      hoursFn: { min: 0, max: 48, reason: '학생비자(500) 학기 중 근무는 2주 최대 48시간입니다.' },
+      taxRate: { min: 0, max: 50, reason: '실효세율은 0~50% 사이만 가능합니다.' }
+    };
+    function enforce(id, msgId, key) {
+      const el = document.getElementById(id), msg = document.getElementById(msgId), cfg = LIMITS[key];
+      if (!el || !cfg) return 0;
+      let v = parseFloat(el.value);
+      if (Number.isNaN(v)) return 0;
+      let hit = '';
+      if (v > cfg.max) { v = cfg.max; el.value = v; hit = `상한(${cfg.max}) 초과 — ${cfg.reason}`; }
+      else if (v < cfg.min) { v = cfg.min; el.value = v; hit = `하한(${cfg.min}) 미만 — ${cfg.reason}`; }
+      if (msg) { msg.style.display = hit ? 'block' : 'none'; msg.innerText = hit ? `⚠️ ${hit}` : ''; }
+      return v;
+    }
+    function setMode(m) {
+      mode = m;
+      document.getElementById('tabStudent').classList.toggle('active', m === 'student');
+      document.getElementById('tabGraduate').classList.toggle('active', m === 'graduate');
+      document.getElementById('panelStudent').style.display = m === 'student' ? 'block' : 'none';
+      document.getElementById('panelGraduate').style.display = m === 'graduate' ? 'block' : 'none';
+      calc();
+    }
+    function applyPreset(tuition, years, el) {
+      document.querySelectorAll('.preset').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('annualTuition').value = tuition;
+      document.getElementById('years').value = years;
+      calc();
+    }
+    function setSchol(r, el) {
+      schol = r;
+      el.parentElement.querySelectorAll('.pill').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+      calc();
+    }
+    const fmt = n => Math.round(n).toLocaleString('ko-KR');
+    function toKr(n) {
+      const v = Math.round(Math.abs(n));
+      if (!v) return '0원';
+      const eok = Math.floor(v / 100000000), man = Math.floor((v % 100000000) / 10000);
+      return `${n < 0 ? '-' : ''}${eok ? eok + '억 ' : ''}${man ? man.toLocaleString('ko-KR') + '만' : ''}원`.trim();
+    }
+    function calc() {
+      const fx = parseFloat(document.getElementById('fxRate').value) || 930;
+      const wkTransport = enforce('wkTransport', 'wkTransportMsg', 'wkTransport');
+      const hoursFn = enforce('hoursFn', 'hoursFnMsg', 'hoursFn');
+      const taxRate = enforce('taxRate', null, 'taxRate');
+      const wage = parseFloat(document.getElementById('wage').value) || 0;
+      const wkTotal = (parseFloat(document.getElementById('wkRent').value) || 0) + wkTransport
+        + (parseFloat(document.getElementById('wkFood').value) || 0)
+        + (parseFloat(document.getElementById('wkPhone').value) || 0);
+      const workWeeklyNet = (wage * (hoursFn / 2)) * (1 - taxRate / 100);
+      document.getElementById('hoursBadge').innerText = `2주 ${hoursFn}h / 48h`;
+
+      let years, tuition = 0, visa = 0;
+      if (mode === 'student') {
+        years = parseFloat(document.getElementById('years').value) || 1;
+        tuition = (parseFloat(document.getElementById('annualTuition').value) || 0) * years * (1 - schol / 100);
+        const support = parseFloat(document.getElementById('otherSupport').value) || 0;
+        visa = (parseFloat(document.getElementById('oshc').value) || 0) * years + (document.getElementById('chk500').checked ? 2500 : 0);
+        const living = wkTotal * 52 * years;
+        const gross = tuition + living + visa;
+        const work = workWeeklyNet * 52 * years;
+        const net = Math.max(0, gross - support - work);
+        document.getElementById('rowTuition').style.display = 'flex';
+        document.getElementById('modeBadge').innerText = `유학생 · ${years}년`;
+        document.getElementById('finalLbl').innerText = '최종 실질 부담액 (AUD)';
+        setOut(tuition, living, visa, gross, work, net, fx);
+      } else {
+        years = enforce('gradYears', 'gradYearsMsg', 'gradYears') || 2;
+        visa = (parseFloat(document.getElementById('gradFee').value) || 0) + (parseFloat(document.getElementById('ovhc').value) || 0) * years;
+        const living = wkTotal * 52 * years;
+        const gross = living + visa;
+        const work = workWeeklyNet * 52 * years;
+        const net = work - gross;
+        document.getElementById('rowTuition').style.display = 'none';
+        document.getElementById('modeBadge').innerText = `졸업생(485) · ${years}년`;
+        document.getElementById('finalLbl').innerText = '485 기간 순잉여/부족 (AUD)';
+        setOut(0, living, visa, gross, work, net, fx);
+      }
+    }
+    function setOut(t, l, v, g, w, n, fx) {
+      document.getElementById('outTuition').innerText = `AUD $${fmt(t)}`; document.getElementById('krwTuition').innerText = `(${toKr(t * fx)})`;
+      document.getElementById('outLiving').innerText = `AUD $${fmt(l)}`; document.getElementById('krwLiving').innerText = `(${toKr(l * fx)})`;
+      document.getElementById('outVisa').innerText = `AUD $${fmt(v)}`; document.getElementById('krwVisa').innerText = `(${toKr(v * fx)})`;
+      document.getElementById('outGross').innerText = `AUD $${fmt(g)}`; document.getElementById('krwGross').innerText = `(${toKr(g * fx)})`;
+      document.getElementById('outWork').innerText = `AUD $${fmt(w)}`; document.getElementById('krwWork').innerText = `(${toKr(w * fx)})`;
+      document.getElementById('outNet').innerText = `${n < 0 ? '-' : ''}AUD $${fmt(Math.abs(n))}`;
+      document.getElementById('outNetKrw').innerText = `${toKr(n * fx)} (환율 ${fmt(fx)}원)`;
+    }
+    function copyResult() {
+      navigator.clipboard.writeText(`${document.getElementById('modeBadge').innerText} | 총지출 ${document.getElementById('outGross').innerText} | 세후수익 ${document.getElementById('outWork').innerText} | 최종 ${document.getElementById('outNet').innerText}`).then(() => alert('복사되었습니다!'));
+    }
+    calc();
+  </script>
+</body>
+</html>
